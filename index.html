@@ -52,6 +52,12 @@ header h1{
     gap:15px;
 }
 
+label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
 input,select{
     width:100%;
     padding:12px;
@@ -64,7 +70,7 @@ button{
     background:#d32f2f;
     color:white;
     border:none;
-    padding:12px;
+    padding:12px 18px;
     border-radius:6px;
     cursor:pointer;
     font-size:16px;
@@ -91,11 +97,31 @@ button:hover{
 
 .bus-details h3{
     color:#d32f2f;
+    margin-bottom:8px;
+}
+
+.bus-details p{
+    margin:5px 0;
 }
 
 #seatSection{
     display:none;
     margin-top:30px;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.15);
+}
+
+#seatSection h2{
+    color:#d32f2f;
+    text-align:center;
+}
+
+.seat-info{
+    text-align:center;
+    margin-top:10px;
+    color:#555;
 }
 
 .seats{
@@ -116,6 +142,12 @@ button:hover{
     align-items:center;
     border-radius:6px;
     cursor:pointer;
+    font-weight:bold;
+    transition:.2s;
+}
+
+.seat:hover{
+    transform:scale(1.05);
 }
 
 .selected{
@@ -127,12 +159,59 @@ button:hover{
     cursor:not-allowed;
 }
 
-#summary{
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:25px;
     margin-top:20px;
-    background:white;
+    flex-wrap:wrap;
+}
+
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.legend-box{
+    width:20px;
+    height:20px;
+    border-radius:4px;
+}
+
+.available-box{
+    background:#4caf50;
+}
+
+.selected-box{
+    background:orange;
+}
+
+.booked-box{
+    background:gray;
+}
+
+#summary{
+    margin-top:25px;
+    background:#f9f9f9;
     padding:20px;
     border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,.1);
+    border:1px solid #ddd;
+}
+
+#summary h3{
+    color:#d32f2f;
+    margin-bottom:15px;
+}
+
+#summary p{
+    margin:8px 0;
+    font-size:16px;
+}
+
+.confirm-btn{
+    width:100%;
+    margin-top:15px;
 }
 
 footer{
@@ -142,322 +221,694 @@ footer{
     text-align:center;
     padding:15px;
 }
+
+@media(max-width:500px){
+
+    .seats{
+        grid-template-columns:repeat(4,50px);
+        gap:10px;
+    }
+
+    .seat{
+        width:48px;
+        height:48px;
+    }
+
+    .bus-card{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .bus-card button{
+        width:100%;
+    }
+}
 </style>
 
 </head>
+
 <body>
 
 <header>
-<h1>RTC Bus Ticket Booking</h1>
-<p>Book Your Journey Online</p>
+    <h1>RTC Bus Ticket Booking</h1>
+    <p>Book Your Journey Online</p>
 </header>
 
 <div class="container">
 
-<div class="search-box">
+    <!-- SEARCH BUS -->
 
-<h2>Search Bus</h2>
+    <div class="search-box">
 
-<div class="form-grid">
+        <h2>Search Bus</h2>
 
-<div>
-<label>From</label>
-<select id="from">
-<option>Hyderabad</option>
-<option>Vijayawada</option>
-<option>Warangal</option>
-<option>Vizag</option>
-<option>jagital</option>
-<option>karimnagar</option>
-<option>Tirupati</option>
-<option>korutla</option>
-<option>Nizamabad</option>
-<option>miryalguda</option>
-<option>jbs</option>
-<option>LB nagar</option>
+        <div class="form-grid">
 
-</select>
+            <div>
+                <label>From</label>
+
+                <select id="from">
+
+                    <option>Hyderabad</option>
+                    <option>Vijayawada</option>
+                    <option>Warangal</option>
+                    <option>Vizag</option>
+                    <option>jagital</option>
+                    <option>karimnagar</option>
+                    <option>Tirupati</option>
+                    <option>korutla</option>
+                    <option>Nizamabad</option>
+                    <option>miryalguda</option>
+                    <option>jbs</option>
+                    <option>LB nagar</option>
+
+                </select>
+            </div>
+
+
+            <div>
+
+                <label>To</label>
+
+                <select id="to">
+
+                    <option>Vijayawada</option>
+                    <option>Hyderabad</option>
+                    <option>Vizag</option>
+                    <option>Tirupati</option>
+                    <option>Warangal</option>
+                    <option>jagital</option>
+                    <option>karimnagar</option>
+                    <option>korutla</option>
+                    <option>Nizamabad</option>
+                    <option>miryalguda</option>
+                    <option>jbs</option>
+                    <option>LB nagar</option>
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label>Journey Date</label>
+
+                <input type="date" id="date">
+
+            </div>
+
+
+            <div>
+
+                <label>Passengers</label>
+
+                <input
+                    type="number"
+                    id="passengers"
+                    value="1"
+                    min="1"
+                    max=selectedSeats.length
+                >
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <button onclick="searchBus()">
+            Search Buses
+        </button>
+
+    </div>
+
+
+    <!-- BUS RESULTS -->
+
+    <div id="results"></div>
+
+
+    <!-- SEAT SECTION -->
+
+    <div id="seatSection">
+
+        <h2>Select Your Seats</h2>
+
+
+        <div class="seats" id="seatGrid"></div>
+
+
+        <!-- LEGEND -->
+
+        <div class="legend">
+
+            <div class="legend-item">
+                <div class="legend-box available-box"></div>
+                Available
+            </div>
+
+            <div class="legend-item">
+                <div class="legend-box selected-box"></div>
+                Selected
+            </div>
+
+            <div class="legend-item">
+                <div class="legend-box booked-box"></div>
+                Booked
+            </div>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div id="summary">
+
+            <h3>Booking Summary</h3>
+
+            <p id="selectedSeat">
+                Seats : None
+            </p>
+
+            <p id="passengerSummary">
+                Passengers : 0
+            </p>
+
+            <p id="fare">
+                Fare : ₹0
+            </p>
+
+            <button
+                class="confirm-btn"
+                onclick="confirmBooking()"
+            >
+                Confirm Booking
+            </button>
+
+        </div>
+
+    </div>
+
 </div>
 
-<div>
-<label>To</label>
-<select id="to">
-<option>Vijayawada</option>
-<option>Hyderabad</option>
-<option>Vizag</option>
-<option>Tirupati</option>
-<option>Warangal</option>
-<option>jagital</option>
-<option>karimnagar</option>
-<option>korutla</option>
-<option>Nizamabad</option>
-<option>miryalguda</option>
-<option>jbs</option>
-<option>LB nagar</option>
-
-
-
-</select>
-</div>
-
-<div>
-<label>Journey Date</label>
-<input type="date" id="date">
-</div>
-
-<div>
-<label>Passengers</label>
-<input type="number" id="passengers" value="1" min="1" max="6">
-</div>
-
-</div>
-
-<br>
-
-<button onclick="searchBus()">Search Buses</button>
-
-</div>
-
-<div id="results"></div>
-
-<div id="seatSection">
-
-<h2>Select Seat</h2>
-
-<div class="seats" id="seatGrid"></div>
-
-<div id="summary">
-<h3>Booking Summary</h3>
-<p id="selectedSeat">Seat : None</p>
-<p id="fare">Fare : ₹0</p>
-<br>
-<button onclick="confirmBooking()">Confirm Booking</button>
-</div>
-
-</div>
-
-</div>
 
 <footer>
-© 2026 RTC Ticket Booking Portal
+    © 2026 RTC Ticket Booking Portal
 </footer>
+
 
 <script>
 
-const buses=[
-{
-name:"Super Luxury",
-time:"08:00 AM",
-fare:450
-},
-{
-name:"Super Luxury",
-time:"09:00 AM",
-fare:450
-},
-{
-name:"Super Luxury",
-time:"9:15 AM",
-fare:450
-},
-{
-name:"Super Luxury",
-time:"10:00 PM",
-fare:450
-},
 
-{
-name:"Super Luxury",
-time:"12:00 AM",
-fare:450
-},
-{
-name:"Super Luxury",
-time:"04:00 PM",
-fare:450
-},
-{
-name:"Express",
-time:"10:30 AM",
-fare:320
-},
-{
-name:"Express",
-time:"10:45 AM",
-fare:320
-},
-{
-name:"Express",
-time:"11:00 AM",
-fare:320
-},
-{
-name:"Express",
-time:"12:30 PM",
-fare:320
-},
-{
-name:"Express",
-time:"01:30 PM",
-fare:320
-},
+// ===============================
+// BUS DATA
+// ===============================
 
-{
-name:"Express",
-time:"5:30 PM",
-fare:320
-},
-{
-name:"Express",
-time:"4:30 PM",
-fare:320
-},
+const buses = [
 
+    {
+        name:"Super Luxury",
+        time:"08:00 AM",
+        fare:450
+    },
 
+    {
+        name:"Super Luxury",
+        time:"09:00 AM",
+        fare:450
+    },
 
-{
-name:"Deluxe",
-time:"03:00 PM",
-fare:380
-},
-{
-name:"Deluxe",
-time:"04:00 PM",
-fare:380
-},
-{
-name:"Deluxe",
-time:"05:00 PM",
-fare:380
-},
-{
-name:"Deluxe",
-time:"06:00 PM",
-fare:380
-},
+    {
+        name:"Super Luxury",
+        time:"09:15 AM",
+        fare:450
+    },
+
+    {
+        name:"Super Luxury",
+        time:"10:00 PM",
+        fare:450
+    },
+
+    {
+        name:"Super Luxury",
+        time:"12:00 AM",
+        fare:450
+    },
+
+    {
+        name:"Super Luxury",
+        time:"04:00 PM",
+        fare:450
+    },
+
+    {
+        name:"Express",
+        time:"10:30 AM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"10:45 AM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"11:00 AM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"12:30 PM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"01:30 PM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"05:30 PM",
+        fare:320
+    },
+
+    {
+        name:"Express",
+        time:"04:30 PM",
+        fare:320
+    },
+
+    {
+        name:"Deluxe",
+        time:"03:00 PM",
+        fare:380
+    },
+
+    {
+        name:"Deluxe",
+        time:"04:00 PM",
+        fare:380
+    },
+
+    {
+        name:"Deluxe",
+        time:"05:00 PM",
+        fare:380
+    },
+
+    {
+        name:"Deluxe",
+        time:"06:00 PM",
+        fare:380
+    }
+
 ];
 
-let selectedFare=0;
-let selectedSeat="";
+
+// ===============================
+// GLOBAL VARIABLES
+// ===============================
+
+let selectedFare = 0;
+
+let selectedSeats = [];
+
+
+// ===============================
+// SEARCH BUS
+// ===============================
 
 function searchBus(){
 
-let result=document.getElementById("results");
-result.innerHTML="";
+    let from = document.getElementById("from").value;
 
-buses.forEach(bus=>{
+    let to = document.getElementById("to").value;
 
-result.innerHTML+=`
+    let result = document.getElementById("results");
 
-<div class="bus-card">
+    result.innerHTML = "";
 
-<div class="bus-details">
-<h3>${bus.name}</h3>
-<p>Departure : ${bus.time}</p>
-<p>Fare : ₹${bus.fare}</p>
-</div>
 
-<button onclick="bookBus(${bus.fare})">
-Book Now
-</button>
+    // Check same source and destination
 
-</div>
+    if(from === to){
 
-`;
+        alert("From and To locations cannot be the same.");
 
-});
+        return;
+
+    }
+
+
+    buses.forEach((bus,index)=>{
+
+        result.innerHTML += `
+
+            <div class="bus-card">
+
+                <div class="bus-details">
+
+                    <h3>${bus.name}</h3>
+
+                    <p>
+                        Departure : ${bus.time}
+                    </p>
+
+                    <p>
+                        Fare : ₹${bus.fare} per seat
+                    </p>
+
+                </div>
+
+                <button
+                    onclick="bookBus(${bus.fare})"
+                >
+                    Book Now
+                </button>
+
+            </div>
+
+        `;
+
+    });
 
 }
+
+
+// ===============================
+// BOOK BUS
+// ===============================
 
 function bookBus(fare){
 
-selectedFare=fare;
+    selectedFare = fare;
 
-document.getElementById("seatSection").style.display="block";
+    // Reset selected seats
 
-createSeats();
+    selectedSeats = [];
 
-window.scrollTo({
-top:document.body.scrollHeight,
-behavior:"smooth"
-});
+
+    // Show seat section
+
+    document.getElementById("seatSection").style.display = "block";
+
+
+    // Reset summary
+
+    updateSummary();
+
+
+    // Create seats
+
+    createSeats();
+
+
+    // Scroll to seats
+
+    document.getElementById("seatSection").scrollIntoView({
+
+        behavior:"smooth"
+
+    });
 
 }
+
+
+// ===============================
+// CREATE SEATS
+// ===============================
 
 function createSeats(){
 
-const grid=document.getElementById("seatGrid");
+    const grid = document.getElementById("seatGrid");
 
-grid.innerHTML="";
+    grid.innerHTML = "";
 
-for(let i=1;i<=24;i++){
 
-let div=document.createElement("div");
+    for(let i = 1; i <= 24; i++){
 
-div.className="seat";
+        let div = document.createElement("div");
 
-div.innerHTML=i;
+        div.className = "seat";
 
-if(i==5||i==11||i==18){
+        div.innerHTML = i;
 
-div.classList.add("booked");
 
-}else{
+        // BOOKED SEATS
 
-div.onclick=function(){
+        if(i === 5 || i === 11 || i === 18){
 
-document.querySelectorAll(".seat").forEach(s=>{
+            div.classList.add("booked");
 
-if(!s.classList.contains("booked"))
-s.classList.remove("selected");
+        }
 
-});
 
-div.classList.add("selected");
+        // AVAILABLE SEATS
 
-selectedSeat=i;
+        else{
 
-document.getElementById("selectedSeat").innerHTML="Seat : "+selectedSeat;
+            div.onclick = function(){
 
-document.getElementById("fare").innerHTML="Fare : ₹"+selectedFare;
+                selectSeat(i,div);
+
+            };
+
+        }
+
+
+        grid.appendChild(div);
+
+    }
+
+}
+
+
+// ===============================
+// SELECT / DESELECT SEAT
+// ===============================
+
+function selectSeat(seatNumber, seatElement){
+
+    // Check if seat is already selected
+
+    if(selectedSeats.includes(seatNumber)){
+
+        // DESELECT
+
+        selectedSeats = selectedSeats.filter(
+
+            seat => seat !== seatNumber
+
+        );
+
+        seatElement.classList.remove("selected");
+
+        updateSummary();
+
+        return;
+
+    }
+
+    let passengers = parseInt(
+        document.getElementById("passengers").value
+    );
+
+    // Make sure passengers is valid
+    if(isNaN(passengers) || passengers < 1){
+
+        alert("Please enter number of passengers first.");
+
+        return;
+    }
+
+    // Don't allow more seats than passengers
+    if(selectedSeats.length >= passengers){
+
+        alert(
+            "You selected " + passengers +
+            " passenger(s). Please select only " +
+            passengers + " seat(s)."
+        );
+
+        return;
+    }
+    // Maximum 6 seats
+
+    if(selectedSeats.length >= 6){
+
+        alert("You can select maximum 6 seats.");
+
+        return;
+
+    }
+
+
+    // SELECT SEAT
+
+    selectedSeats.push(seatNumber);
+
+    seatElement.classList.add("selected");
+
+
+    // Sort seats
+
+    selectedSeats.sort((a,b)=>a-b);
+
+
+    // Update summary
+
+    updateSummary();
 
 }
 
+
+// ===============================
+// UPDATE SUMMARY
+// ===============================
+
+function updateSummary(){
+
+    let selectedSeatElement =
+        document.getElementById("selectedSeat");
+
+
+    let passengerSummary =
+        document.getElementById("passengerSummary");
+
+
+    let fareElement =
+        document.getElementById("fare");
+
+
+    // No seats selected
+
+    if(selectedSeats.length === 0){
+
+        selectedSeatElement.innerHTML =
+            "Seats : None";
+
+        passengerSummary.innerHTML =
+            "Passengers : 0";
+
+        fareElement.innerHTML =
+            "Fare : ₹0";
+
+        return;
+
+    }
+
+
+    // Display seats
+
+    selectedSeatElement.innerHTML =
+        "Seats : " + selectedSeats.join(", ");
+
+
+    // Number of passengers
+
+    passengerSummary.innerHTML =
+        "Passengers : " + selectedSeats.length;
+
+
+    // Calculate fare
+
+    let totalFare =
+        selectedSeats.length * selectedFare;
+
+
+    fareElement.innerHTML =
+        "Fare : ₹" + totalFare;
+
 }
 
-grid.appendChild(div);
 
-}
-
-}
+// ===============================
+// CONFIRM BOOKING
+// ===============================
 
 function confirmBooking(){
 
-if(selectedSeat==""){
+    // Check seats
 
-alert("Please select a seat.");
+    if(selectedSeats.length === 0){
 
-return;
+        alert("Please select at least one seat.");
 
-}
+        return;
 
-let from=document.getElementById("from").value;
-let to=document.getElementById("to").value;
-let date=document.getElementById("date").value;
-let passengers=document.getElementById("passengers").value;
+    }
 
-alert(
 
-"RTC Ticket Booked Successfully!\n\n"+
-"From : "+from+
-"\nTo : "+to+
-"\nDate : "+date+
-"\nPassengers : "+passengers+
-"\nSeat : "+selectedSeat+
-"\nFare : ₹"+selectedFare+
-"\n\nHappy Journey!"
+    let from =
+        document.getElementById("from").value;
 
-);
+
+    let to =
+        document.getElementById("to").value;
+
+
+    let date =
+        document.getElementById("date").value;
+
+
+    // Check date
+
+    if(date === ""){
+
+        alert("Please select journey date.");
+
+        return;
+
+    }
+
+
+    // Update passenger input
+
+    document.getElementById("passengers").value =
+        selectedSeats.length;
+
+
+    // Calculate total fare
+
+    let totalFare =
+        selectedSeats.length * selectedFare;
+
+
+    // Booking confirmation
+
+    alert(
+
+        "RTC Ticket Booked Successfully!\n\n" +
+
+        "From : " + from +
+
+        "\nTo : " + to +
+
+        "\nDate : " + date +
+
+        "\nPassengers : " +
+        selectedSeats.length +
+
+        "\nSeats : " +
+        selectedSeats.join(", ") +
+
+        "\nFare Per Seat : ₹" +
+        selectedFare +
+
+        "\nTotal Fare : ₹" +
+        totalFare +
+
+        "\n\nHappy Journey!"
+
+    );
 
 }
 
